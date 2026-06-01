@@ -100,6 +100,7 @@ import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.sleep.SleepTimerService;
 import org.schabi.newpipe.util.*;
+import org.schabi.newpipe.util.dearrow.DeArrowItemController;
 import org.schabi.newpipe.util.external_communication.ShareUtils;
 
 import java.util.*;
@@ -225,6 +226,7 @@ public final class VideoDetailFragment
     @Nullable
     private String tabsBuiltForUrl = null;
     private Disposable currentWorker;
+    private final DeArrowItemController deArrowController = new DeArrowItemController();
     @NonNull
     private final CompositeDisposable disposables = new CompositeDisposable();
     @Nullable
@@ -472,6 +474,7 @@ public final class VideoDetailFragment
 
     @Override
     public void onDestroyView() {
+        deArrowController.dispose();
         super.onDestroyView();
         binding = null;
     }
@@ -2116,6 +2119,9 @@ public final class VideoDetailFragment
                 .getDefaultResolutionIndex(activity, sortedVideoStreams);
         updateProgressInfo(info);
         initThumbnailViews(info);
+        deArrowController.apply(binding.detailVideoTitleView, binding.detailThumbnailImageView,
+                binding.dearrowBadge, info.getServiceId(), info.getUrl(), info.getName(),
+                info.getThumbnailUrl());
         showMetaInfoInTextView(info.getMetaInfo(), binding.detailMetaInfoTextView,
                 binding.detailMetaInfoSeparator, disposables);
 
