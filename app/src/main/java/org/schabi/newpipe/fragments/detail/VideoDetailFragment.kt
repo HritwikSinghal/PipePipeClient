@@ -22,7 +22,9 @@ import org.schabi.newpipe.databinding.FragmentVideoDetailBinding
 import org.schabi.newpipe.error.ErrorInfo
 import org.schabi.newpipe.error.ReCaptchaActivity
 import org.schabi.newpipe.error.UserAction
+import org.schabi.newpipe.extractor.InfoItem
 import org.schabi.newpipe.extractor.stream.StreamInfo
+import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.fragments.BackPressable
 import org.schabi.newpipe.fragments.BaseStateFragment
 import org.schabi.newpipe.fragments.detail.tabs.DetailTabsController
@@ -45,6 +47,7 @@ import org.schabi.newpipe.player.playqueue.PlayQueue
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue
 import org.schabi.newpipe.util.NO_SERVICE_ID
 import org.schabi.newpipe.util.DeviceUtils
+import org.schabi.newpipe.util.ExtractorHelper
 import org.schabi.newpipe.util.NavigationHelper
 import org.schabi.newpipe.util.PermissionHelper
 
@@ -94,6 +97,12 @@ class VideoDetailFragment : BaseStateFragment<StreamInfo>(), BackPressable,
 
     private var autoPlayEnabled = true
 
+    /**
+     * The list item the user tapped, if any: its header is drawn at once while the full stream
+     * info loads. Cleared once that load resolves.
+     */
+    private var previewInfoItem: StreamInfoItem? = null
+
     /** The last stable state of the bottom sheet, restored when the views are recreated. */
     private var sheetStateToSave = BottomSheetBehavior.STATE_EXPANDED
     private var pendingStartupTraceId = 0L
@@ -136,6 +145,13 @@ class VideoDetailFragment : BaseStateFragment<StreamInfo>(), BackPressable,
         }
         setInitialData(newServiceId, newUrl, newTitle, newQueue)
         load(forceLoad = false, addToBackStack = true)
+    }
+
+    /** Like [selectAndLoadVideo], drawing the header from [preview] while the stream loads. */
+    fun selectAndLoadVideo(newServiceId: Int, newUrl: String?, newTitle: String,
+                           newQueue: PlayQueue?, preview: StreamInfoItem?) {
+        previewInfoItem = preview
+        selectAndLoadVideo(newServiceId, newUrl, newTitle, newQueue)
     }
 
     private var forceFullscreen = false
@@ -404,11 +420,20 @@ class VideoDetailFragment : BaseStateFragment<StreamInfo>(), BackPressable,
 
     override fun showLoading() {
         super.showLoading()
-        header?.showLoading(vm.serviceId, vm.url, vm.title)
+        // A cached stream renders at once anyway; otherwise draw what the tapped item already
+        // carries instead of blanking the page until the network fetch resolves.
+        val preview = previewInfoItem
+        if (preview != null && preview.url != null && preview.url == vm.url
+            && !ExtractorHelper.isCached(vm.serviceId, vm.url, InfoItem.InfoType.STREAM)) {
+            header?.showHeaderPreview(vm.title, preview)
+        } else {
+            header?.showLoading(vm.serviceId, vm.url, vm.title)
+        }
         tabs?.showLoading()
     }
 
     private fun onLoadResult(result: VideoDetailViewModel.LoadResult) {
+        previewInfoItem = null
         when (result) {
             is VideoDetailViewModel.LoadResult.Success -> {
                 isLoading.set(false)

@@ -19,6 +19,7 @@ import org.schabi.newpipe.error.UserAction
 import org.schabi.newpipe.extractor.InfoItem
 import org.schabi.newpipe.extractor.exceptions.ContentNotSupportedException
 import org.schabi.newpipe.extractor.stream.StreamInfo
+import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import org.schabi.newpipe.extractor.stream.StreamType
 import org.schabi.newpipe.ktx.animate
 import org.schabi.newpipe.ktx.animateRotation
@@ -82,6 +83,95 @@ class DetailHeaderBinder(
         content.detailSubChannelThumbnailView.setImageBitmap(null)
     }
 
+    /**
+     * Draws the header from the tapped list item while the full [StreamInfo] loads, instead of
+     * blanking it. Only what the item carries is shown; everything needing the network (play
+     * button, ratings, controls, tabs) stays hidden until [showInfo] fills it in.
+     */
+    fun showHeaderPreview(title: String, item: StreamInfoItem) {
+        shownUrl = null
+        val ellipsize = PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(context.getString(R.string.auto_ellipsize_key), false)
+        content.detailVideoTitleView.text = title
+        content.detailVideoTitleView.maxLines = if (ellipsize) 1 else 10
+        content.detailVideoTitleView.animate(true, 0)
+
+        // The header is the loading affordance now; the spinner would overlap its metadata row.
+        content.loadingProgressBar.animate(false, 0)
+        content.detailContentRootHiding.visibility = View.VISIBLE
+
+        // Usually a Picasso cache hit from the list. Cancel the previous stream's loads, but do
+        // not clear the bitmap first.
+        PicassoHelper.cancelTag(PICASSO_VIDEO_DETAILS_TAG)
+        PicassoHelper.loadScaledDownThumbnail(context, item.thumbnailUrl)
+            .tag(PICASSO_VIDEO_DETAILS_TAG)
+            .into(thumbnail.detailThumbnailImageView)
+        thumbnail.detailThumbnailPlayButton.animate(false, 50)
+        thumbnail.detailPositionView.animate(false, 100)
+        thumbnail.positionView.animate(false, 50)
+
+        // Mirrors bindDuration()
+        val durationView = thumbnail.detailDurationView
+        when {
+            item.duration > 0 -> {
+                durationView.text = Localization.getDurationString(item.duration)
+                durationView.setBackgroundColor(
+                    ContextCompat.getColor(context, R.color.duration_background_color))
+                durationView.animate(true, 100)
+            }
+            item.streamType == StreamType.LIVE_STREAM -> {
+                durationView.setText(R.string.duration_live)
+                durationView.setBackgroundColor(
+                    ContextCompat.getColor(context, R.color.live_duration_background_color))
+                durationView.animate(true, 100)
+            }
+            else -> durationView.animate(false, 100)
+        }
+
+        // Mirrors bindUploaderAsSubChannel(): the channel name goes in the sub-channel view, the
+        // uploader view normally holds the subscriber count, which the item lacks.
+        content.detailUploaderTextView.visibility = View.GONE
+        content.detailSubChannelThumbnailView.visibility = View.GONE
+        if (!item.uploaderName.isNullOrEmpty()) {
+            content.detailSubChannelTextView.text = item.uploaderName
+            content.detailSubChannelTextView.visibility = View.VISIBLE
+            content.detailSubChannelTextView.isSelected = true
+            content.detailUploaderThumbnailView.setImageDrawable(
+                AppCompatResources.getDrawable(context, R.drawable.buddy))
+            content.detailUploaderThumbnailView.visibility = View.VISIBLE
+        } else {
+            content.detailSubChannelTextView.visibility = View.GONE
+            content.detailUploaderThumbnailView.visibility = View.GONE
+        }
+
+        // Mirrors the view count part of bindCounts()
+        if (item.viewCount >= 0) {
+            content.detailViewCountView.text = when (item.streamType) {
+                StreamType.AUDIO_LIVE_STREAM ->
+                    Localization.listeningCount(context, item.viewCount)
+                StreamType.LIVE_STREAM ->
+                    Localization.localizeWatchingCount(context, item.viewCount)
+                else -> Localization.localizeViewCount(context, item.viewCount)
+            }
+            content.detailViewCountView.visibility = View.VISIBLE
+        } else {
+            content.detailViewCountView.visibility = View.GONE
+        }
+
+        // Needs the network fetch; showInfo() restores each of these.
+        content.detailThumbsUpImgView.visibility = View.GONE
+        content.detailThumbsUpCountView.visibility = View.GONE
+        content.detailThumbsDownImgView.visibility = View.GONE
+        content.detailThumbsDownCountView.visibility = View.GONE
+        content.detailThumbsDisabledView.visibility = View.GONE
+        content.detailControlPanel.visibility = View.GONE
+        content.detailSecondaryControlPanel.visibility = View.GONE
+        content.detailToggleSecondaryControlsView.visibility = View.GONE
+        content.detailTitleRootLayout.isClickable = false
+        content.detailMetaInfoTextView.visibility = View.GONE
+        content.detailMetaInfoSeparator.visibility = View.GONE
+    }
+
     fun showInfo(info: StreamInfo, playQueue: PlayQueue?) {
         shownUrl = info.url
         thumbnail.detailThumbnailPlayButton.animate(true, 200)
@@ -92,6 +182,8 @@ class DetailHeaderBinder(
         bindDuration(info)
 
         content.detailTitleRootLayout.isClickable = true
+        // hidden by showHeaderPreview(), which runs before the stream info exists
+        content.detailControlPanel.visibility = View.VISIBLE
         content.detailToggleSecondaryControlsView.rotation = 0f
         content.detailToggleSecondaryControlsView.visibility = View.VISIBLE
         content.detailSecondaryControlPanel.visibility = View.GONE
