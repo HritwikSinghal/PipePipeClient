@@ -28,6 +28,7 @@ import org.schabi.newpipe.player.playqueue.PlayQueue
 import org.schabi.newpipe.util.ExtractorHelper
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.PicassoHelper
+import org.schabi.newpipe.util.dearrow.DeArrowItemController
 import java.util.concurrent.TimeUnit
 
 /** Tag of the images loaded for the detail page, to cancel them when another stream loads. */
@@ -49,6 +50,7 @@ class DetailHeaderBinder(
     private val context: Context get() = fragment.requireContext()
     private val disposables = CompositeDisposable()
     private var positionSubscriber: Disposable? = null
+    private val deArrowController = DeArrowItemController()
 
     /** URL of the stream shown, null while loading. */
     var shownUrl: String? = null
@@ -96,6 +98,8 @@ class DetailHeaderBinder(
 
         updateProgressInfo(info, playQueue)
         loadImages(info)
+        deArrowController.apply(content.detailVideoTitleView, thumbnail.detailThumbnailImageView,
+            thumbnail.dearrowBadge, info.serviceId, info.url, info.name, info.thumbnailUrl)
         ExtractorHelper.showMetaInfoInTextView(info.metaInfo, content.detailMetaInfoTextView,
             content.detailMetaInfoSeparator, disposables)
 
@@ -176,6 +180,7 @@ class DetailHeaderBinder(
     }
 
     fun release() {
+        deArrowController.dispose()
         positionSubscriber?.dispose()
         positionSubscriber = null
         disposables.clear()
