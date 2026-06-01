@@ -24,3 +24,7 @@ bin/
 /config.py
 __pycache__
 .claude/settings.local.json
+
+# Fork release signing -- never commit the keystore or its passwords (CI injects them from secrets)
+keystore.properties
+*.jks
