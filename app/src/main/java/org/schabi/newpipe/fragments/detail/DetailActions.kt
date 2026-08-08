@@ -74,9 +74,9 @@ class DetailActions(
         val toggle = View.OnClickListener { header.toggleTitleAndSecondaryControls() }
         content.detailTitleRootLayout.setOnClickListener(toggle)
         content.detailToggleSecondaryControlsView.setOnClickListener(toggle)
-        val copyTitle = longClick {
-            ShareUtils.copyToClipboard(context, content.detailVideoTitleView.text.toString())
-        }
+        // The model title, not the view's text: DeArrow may have replaced that with a
+        // crowdsourced title, and the replacement is meant to be purely visual.
+        val copyTitle = longClick { info -> ShareUtils.copyToClipboard(context, info.name) }
         content.detailTitleRootLayout.setOnLongClickListener(copyTitle)
         content.detailToggleSecondaryControlsView.setOnLongClickListener(
             longClick { header.toggleDetails() })

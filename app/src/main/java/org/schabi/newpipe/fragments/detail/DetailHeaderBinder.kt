@@ -58,6 +58,8 @@ class DetailHeaderBinder(
         private set
 
     fun showLoading(serviceId: Int, url: String?, title: String) {
+        // A DeArrow result still in flight for the previous stream must not paint over this one.
+        deArrowController.dispose()
         shownUrl = null
         // if the data is already cached, the VISIBLE -> INVISIBLE -> VISIBLE transition is useless
         if (!ExtractorHelper.isCached(serviceId, url, InfoItem.InfoType.STREAM)) {
@@ -89,6 +91,8 @@ class DetailHeaderBinder(
      * button, ratings, controls, tabs) stays hidden until [showInfo] fills it in.
      */
     fun showHeaderPreview(title: String, item: StreamInfoItem) {
+        // A DeArrow result still in flight for the previous stream must not paint over this one.
+        deArrowController.dispose()
         shownUrl = null
         val ellipsize = PreferenceManager.getDefaultSharedPreferences(context)
             .getBoolean(context.getString(R.string.auto_ellipsize_key), false)
