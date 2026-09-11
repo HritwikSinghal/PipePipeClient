@@ -57,10 +57,17 @@ class DetailHeaderBinder(
     var shownUrl: String? = null
         private set
 
+    /**
+     * Between [showHeaderPreview] and the load resolving. The preview leaves the content root
+     * VISIBLE where the loading state leaves it INVISIBLE, so both ends must take it down.
+     */
+    private var showingPreview = false
+
     fun showLoading(serviceId: Int, url: String?, title: String) {
         // A DeArrow result still in flight for the previous stream must not paint over this one.
         deArrowController.dispose()
         shownUrl = null
+        showingPreview = false
         // if the data is already cached, the VISIBLE -> INVISIBLE -> VISIBLE transition is useless
         if (!ExtractorHelper.isCached(serviceId, url, InfoItem.InfoType.STREAM)) {
             content.detailContentRootHiding.visibility = View.INVISIBLE
@@ -102,6 +109,7 @@ class DetailHeaderBinder(
 
         // The header is the loading affordance now; the spinner would overlap its metadata row.
         content.loadingProgressBar.animate(false, 0)
+        showingPreview = true
         content.detailContentRootHiding.visibility = View.VISIBLE
 
         // Usually a Picasso cache hit from the list. Cancel the previous stream's loads, but do
@@ -194,6 +202,8 @@ class DetailHeaderBinder(
 
         updateProgressInfo(info, playQueue)
         loadImages(info)
+        // after loadImages(), which holds the preview frame as its placeholder
+        showingPreview = false
         deArrowController.apply(content.detailVideoTitleView, thumbnail.detailThumbnailImageView,
             thumbnail.dearrowBadge, info.serviceId, info.url, info.name, info.thumbnailUrl)
         ExtractorHelper.showMetaInfoInTextView(info.metaInfo, content.detailMetaInfoTextView,
@@ -218,6 +228,12 @@ class DetailHeaderBinder(
 
     fun showError() {
         shownUrl = null
+        // The error panel shares the content root's y-origin: a preview left visible would be
+        // painted over the error text and the retry button.
+        if (showingPreview) {
+            content.detailContentRootHiding.visibility = View.INVISIBLE
+            showingPreview = false
+        }
         thumbnail.detailThumbnailImageView.setImageDrawable(
             AppCompatResources.getDrawable(context, R.drawable.not_available_monkey))
         thumbnail.detailThumbnailImageView.animate(false, 0, execOnEnd = {
@@ -396,8 +412,13 @@ class DetailHeaderBinder(
     }
 
     private fun loadImages(info: StreamInfo) {
+        // The preview drew the list item's thumbnail, a different URL from the stream's (renderer
+        // JSON vs player response), so this is a cache miss and Picasso would clear the view
+        // first. Keep the preview frame up as the placeholder instead of blanking the header.
+        val previewFrame = if (showingPreview) thumbnail.detailThumbnailImageView.drawable else null
         PicassoHelper.loadScaledDownThumbnail(context, info.thumbnailUrl)
             .tag(PICASSO_VIDEO_DETAILS_TAG)
+            .apply { previewFrame?.let { placeholder(it) } }
             .into(thumbnail.detailThumbnailImageView, object : Callback {
                 override fun onSuccess() = Unit
 

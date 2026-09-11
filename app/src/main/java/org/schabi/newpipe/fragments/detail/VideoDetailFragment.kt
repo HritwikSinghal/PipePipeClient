@@ -83,6 +83,15 @@ class VideoDetailFragment : BaseStateFragment<StreamInfo>(), BackPressable,
                         queue: PlayQueue?): VideoDetailFragment =
             VideoDetailFragment().apply { setInitialData(serviceId, videoUrl, name, queue) }
 
+        /**
+         * With the tapped list item, so the first stream opened after launch gets the instant
+         * header too: that path creates this fragment instead of calling [selectAndLoadVideo].
+         */
+        @JvmStatic
+        fun getInstance(serviceId: Int, videoUrl: String?, name: String, queue: PlayQueue?,
+                        previewItem: StreamInfoItem?): VideoDetailFragment =
+            getInstance(serviceId, videoUrl, name, queue).apply { previewInfoItem = previewItem }
+
         @JvmStatic
         fun getInstanceInCollapsedState(): VideoDetailFragment =
             VideoDetailFragment().apply { sheetStateToSave = BottomSheetBehavior.STATE_COLLAPSED }
