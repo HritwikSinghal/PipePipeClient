@@ -31,7 +31,6 @@ import org.schabi.newpipe.settings.NewPipeSettings;
 import org.schabi.newpipe.settings.ScheduledBackupWorker;
 import org.schabi.newpipe.sync.DebugSync;
 import org.schabi.newpipe.util.*;
-import org.schabi.newpipe.util.dearrow.DeArrowImages;
 import org.schabi.newpipe.youtube.LocalDomPoTokenProvider;
 
 import java.io.IOException;
@@ -155,9 +154,6 @@ public class App extends MultiDexApplication {
         final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         reconcileYoutubePlayerClient(this);
         PicassoHelper.init(this);
-        // Lets the system reclaim DeArrow's decoded images under pressure; without it they are
-        // process-lifetime and the only way to get the memory back is to kill the app.
-        DeArrowImages.registerTrimCallback(this);
         PicassoHelper.setShouldLoadImages(
                 prefs.getBoolean(getString(R.string.download_thumbnail_key), true));
         PicassoHelper.setIndicatorsEnabled(DEBUG

@@ -28,8 +28,6 @@ import org.schabi.newpipe.player.playqueue.PlayQueue
 import org.schabi.newpipe.util.ExtractorHelper
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.PicassoHelper
-import org.schabi.newpipe.util.dearrow.DeArrowBinder
-import org.schabi.newpipe.util.dearrow.DeArrowRow
 import java.util.concurrent.TimeUnit
 
 /** Tag of the images loaded for the detail page, to cancel them when another stream loads. */
@@ -98,11 +96,6 @@ class DetailHeaderBinder(
 
         updateProgressInfo(info, playQueue)
         loadImages(info)
-        // Swap in DeArrow's honest title and thumbnail, if the user opted in. This must come
-        // after loadImages(): the original URL is deliberately not handed over, so the binder only
-        // ever paints a replacement over the top and never blanks this view.
-        DeArrowBinder.bind(DeArrowRow.fromDetail(info.serviceId, info.url),
-            content.detailVideoTitleView, thumbnail.detailThumbnailImageView)
         ExtractorHelper.showMetaInfoInTextView(info.metaInfo, content.detailMetaInfoTextView,
             content.detailMetaInfoSeparator, disposables)
 
