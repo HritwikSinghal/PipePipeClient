@@ -171,8 +171,14 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
         }
 
         // Warm DeArrow branding/thumbnails for this page so they are ready before the rows bind.
+        // Only the prefetch window is converted. This runs on the main thread and `data` is a whole
+        // playlist or history page -- converting a 1000-entry playlist to StreamInfoItems to hand
+        // the prefetcher a list it immediately truncates to its first 25 was pure jank.
         final List<StreamInfoItem> streams = new ArrayList<>();
         for (final LocalItem item : data) {
+            if (streams.size() >= DeArrowPrefetcher.MAX_PREFETCH_ITEMS) {
+                break;
+            }
             final StreamEntity entity = streamEntityOf(item);
             if (entity != null) {
                 streams.add(entity.toStreamInfoItem());
