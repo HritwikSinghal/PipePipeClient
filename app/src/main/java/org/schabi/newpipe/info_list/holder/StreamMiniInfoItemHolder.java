@@ -18,6 +18,7 @@ import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.PicassoHelper;
 import org.schabi.newpipe.util.dearrow.DeArrowItemController;
+import org.schabi.newpipe.util.dearrow.PortraitThumbnailFit;
 import org.schabi.newpipe.views.AnimatedProgressBar;
 
 import java.util.concurrent.TimeUnit;
@@ -101,8 +102,9 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
             itemProgressView.setVisibility(View.GONE);
         }
 
+        PortraitThumbnailFit.reset(itemThumbnailView);
         PicassoHelper.loadScaledDownThumbnail(itemThumbnailView.getContext(), item.getThumbnailUrl())
-                .into(itemThumbnailView);
+                .into(itemThumbnailView, PortraitThumbnailFit.fitWhenLoaded(itemThumbnailView));
         deArrowController.apply(itemVideoTitleView, itemThumbnailView, dearrowBadgeView,
                 item.getServiceId(), item.getUrl(), item.getName(), item.getThumbnailUrl());
 

@@ -22,6 +22,7 @@ import org.schabi.newpipe.util.PicassoHelper
 import org.schabi.newpipe.util.StreamTypeUtil
 import org.schabi.newpipe.util.ThemeHelper
 import org.schabi.newpipe.util.dearrow.DeArrowItemController
+import org.schabi.newpipe.util.dearrow.PortraitThumbnailFit
 import java.util.concurrent.TimeUnit
 import java.util.function.Consumer
 
@@ -136,8 +137,10 @@ data class StreamItem(
             viewBinding.itemProgressView.visibility = View.GONE
         }
 
+        val thumbnailView = viewBinding.itemThumbnailView
+        PortraitThumbnailFit.reset(thumbnailView)
         PicassoHelper.loadScaledDownThumbnail(viewBinding.root.context, stream.thumbnailUrl)
-            .into(viewBinding.itemThumbnailView)
+            .into(thumbnailView, PortraitThumbnailFit.fitWhenLoaded(thumbnailView))
 
         // DeArrow: de-clickbait title + thumbnail and drive the interactive badge.
         // The controller is stored on the recycled view (not on this per-video item) so its
