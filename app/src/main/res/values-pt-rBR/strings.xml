@@ -1104,25 +1104,6 @@ Deseja continuar?</string>
 <string name="minimize_gesture_non_fullscreen_description">Somente fora da tela cheia</string>
 <string name="minimize_gesture_fullscreen_description">Dentro e fora da tela cheia (desativa os gestos de tela cheia e de velocidade de reprodução)</string>
 <string name="delete_filter_confirm">Remover \"%s\" da lista de filtros?</string>
-<!-- DeArrow -->
-<string name="dearrow_home_page_title">Ver site</string>
-<string name="dearrow_home_page_summary">Acesse o site oficial do DeArrow.</string>
-<string name="dearrow_enable_title">Ativar DeArrow</string>
-<string name="dearrow_enable_summary">Substitui títulos e miniaturas caça-cliques por opções colaborativas. Somente no YouTube.</string>
-<string name="dearrow_replace_titles_title">Substituir títulos</string>
-<string name="dearrow_replace_titles_summary">Mostrar o título da comunidade em vez do título enviado por quem publicou o vídeo.</string>
-<string name="dearrow_replace_thumbnails_title">Substituir miniaturas</string>
-<string name="dearrow_replace_thumbnails_summary">Mostrar um quadro real do vídeo em vez da miniatura enviada por quem publicou o vídeo.</string>
-<string name="dearrow_random_frame_title">Usar um quadro salvo como alternativa</string>
-<string name="dearrow_random_frame_summary">Quando ninguém enviar uma miniatura, mostre um quadro do próprio vídeo no lugar da miniatura enviada pelo usuário. Uma transmissão ao vivo ou um vídeo recém-enviado é processado pelo servidor DeArrow. Isso consome uma pequena busca de imagem.</string>
-<string name="dearrow_auto_format_title">Corrigir títulos em CAIXA ALTA</string>
-<string name="dearrow_auto_format_summary">Converta títulos escritos totalmente em maiúsculas para a capitalização de frase. Siglas não são alteradas.</string>
-<string name="dearrow_clear_cache_title">Limpar cache do DeArrow</string>
-<string name="dearrow_clear_cache_summary">Apague todos os títulos e miniaturas baixados e busque-os novamente.</string>
-<string name="dearrow_cache_cleared_toast">Cache do DeArrow limpo</string>
-<string name="dearrow_original_fallback_title">Manter a miniatura original</string>
-<string name="dearrow_original_fallback_summary">Quando não houver um quadro substituto disponível, mostre a miniatura enviada pelo usuário em vez de deixar um espaço reservado.</string>
-<string name="dearrow_settings_summary">Títulos e miniaturas colaborativos para vídeos do YouTube. Toque para ativar e configurar.</string>
 <string name="player_lock">Bloquear tela</string>
 <string name="player_unlock">Desbloquear tela</string>
 <string name="sponsor_block_enter_start_time">Insira o horário inicial</string>
