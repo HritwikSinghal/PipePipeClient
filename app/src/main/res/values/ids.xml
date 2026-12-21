@@ -7,4 +7,6 @@
       boundVideoId guard correct so a late async result never lands on the wrong row.
     -->
     <item name="dearrow_controller" type="id" />
+    <!-- Tag key holding a list thumbnail's layout scale type; see PortraitThumbnailFit. -->
+    <item name="portrait_fit_base_scale_type" type="id" />
 </resources>

@@ -18,6 +18,7 @@ import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.util.PicassoHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.dearrow.DeArrowItemController;
+import org.schabi.newpipe.util.dearrow.PortraitThumbnailFit;
 import org.schabi.newpipe.views.AnimatedProgressBar;
 
 import java.time.format.DateTimeFormatter;
@@ -103,8 +104,9 @@ public class LocalPlaylistStreamItemHolder extends LocalItemHolder {
         }
 
         // Default thumbnail is shown on error, while loading and if the url is empty
+        PortraitThumbnailFit.reset(itemThumbnailView);
         PicassoHelper.loadScaledDownThumbnail(itemBuilder.getContext(), item.getStreamEntity().getThumbnailUrl())
-                .into(itemThumbnailView);
+                .into(itemThumbnailView, PortraitThumbnailFit.fitWhenLoaded(itemThumbnailView));
         deArrowController.apply(itemVideoTitleView, itemThumbnailView, dearrowBadgeView,
                 item.getStreamEntity().getServiceId(), item.getStreamEntity().getUrl(),
                 item.getStreamEntity().getTitle(), item.getStreamEntity().getThumbnailUrl());

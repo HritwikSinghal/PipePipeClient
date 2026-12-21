@@ -11,6 +11,7 @@ import android.util.Log;
 import android.widget.ImageView;
 
 import com.squareup.picasso.Cache;
+import com.squareup.picasso.Callback;
 import com.squareup.picasso.LruCache;
 import com.squareup.picasso.OkHttp3Downloader;
 import com.squareup.picasso.Picasso;
@@ -241,17 +242,19 @@ public final class PicassoHelper {
      * a blank URL (or with image loading off) it installs the dummy-thumbnail resource itself, and
      * Picasso rejects a second placeholder with an {@link IllegalStateException}.</p>
      *
-     * @param view the target view, whose current drawable is preserved during the load
-     * @param url  the thumbnail URL
+     * @param view     the target view, whose current drawable is preserved during the load
+     * @param url      the thumbnail URL
+     * @param callback run once the image or the error drawable is on the view; may be null
      */
     public static void loadScaledDownThumbnailKeepingCurrent(final ImageView view,
-                                                             final String url) {
+                                                             final String url,
+                                                             final Callback callback) {
         final RequestCreator request = loadScaledDownThumbnail(view.getContext(), url);
         final Drawable current = view.getDrawable();
         if (current != null && shouldLoadImages && !isBlank(url)) {
             request.placeholder(current);
         }
-        request.into(view);
+        request.into(view, callback);
     }
 
     /**

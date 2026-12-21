@@ -277,7 +277,7 @@ public final class DeArrowItemController {
                 // Restoring: stop the DeArrow load from landing after the toggle, and keep the
                 // frame on screen until the original has decoded rather than blanking the view.
                 cancelPendingThumbnail();
-                PicassoHelper.loadScaledDownThumbnailKeepingCurrent(thumb, originalThumbUrl);
+                loadOriginalThumbnail(thumb, originalThumbUrl);
             } else {
                 swapInDeArrowThumbnail();
             }
@@ -377,12 +377,15 @@ public final class DeArrowItemController {
         final Drawable to = new BitmapDrawable(view.getResources(), bitmap);
         if (from == null) {
             view.setImageDrawable(to);
+            PortraitThumbnailFit.fit(view);
             return;
         }
         final TransitionDrawable transition = new FixedSizeTransitionDrawable(
                 new Drawable[]{from, to}, to.getIntrinsicWidth(), to.getIntrinsicHeight());
         transition.setCrossFadeEnabled(true);
         view.setImageDrawable(transition);
+        // The transition reports the frame's size, so this fits the frame, not the outgoing image.
+        PortraitThumbnailFit.fit(view);
         transition.startTransition(THUMBNAIL_CROSSFADE_DURATION_MS);
         // A TransitionDrawable never releases layer 0 once the fade ends (unlike PicassoDrawable),
         // so leaving it in place would pin both bitmaps for the life of the binding -- expensive
@@ -471,8 +474,24 @@ public final class DeArrowItemController {
         if (thumb != null && thumbnailReplaced) {
             // Stop a DeArrow frame that is still in flight from landing after the revert.
             cancelPendingThumbnail();
-            PicassoHelper.loadScaledDownThumbnailKeepingCurrent(thumb, originalThumbUrl);
+            loadOriginalThumbnail(thumb, originalThumbUrl);
         }
+    }
+
+    /**
+     * Load the original thumbnail back over whatever the view shows, keeping that on screen until
+     * the original decodes, and fit the result for a portrait image.
+     *
+     * <p>The callback alone is not enough: a request with no image (image loading off, or a blank
+     * URL) draws its placeholder and returns without calling back, which would leave a portrait
+     * frame's {@code fitCenter} on the placeholder. Fitting right away covers that case; for a real
+     * load the view still shows the outgoing image, so this changes nothing until the callback
+     * fits the original.</p>
+     */
+    private static void loadOriginalThumbnail(final ImageView thumb, final String url) {
+        PicassoHelper.loadScaledDownThumbnailKeepingCurrent(thumb, url,
+                PortraitThumbnailFit.fitWhenLoaded(thumb));
+        PortraitThumbnailFit.fit(thumb);
     }
 
     private void toggle() {
